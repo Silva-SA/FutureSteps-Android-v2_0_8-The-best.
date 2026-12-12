@@ -1,0 +1,84 @@
+# ===========================================================================
+# ملف تعليمات البناء على Codemagic. فيه "سيرا عمل" (Workflows) تختارين بينهما
+# عند الضغط على Start new build:
+#
+#  1) android-debug-apk  → الأسهل: ينتج ملف APK للتثبيت على هاتفك مباشرة.
+#                          لا يحتاج مفتاح توقيع ولا أي إعداد. يعمل تلقائياً مع كل رفع.
+#  2) android-release    → للنشر على Google Play لاحقاً (ملف AAB + APK موقّعان).
+#                          يحتاج رفع مفتاح التوقيع إلى Codemagic أولاً. يُشغَّل يدوياً فقط.
+# ===========================================================================
+workflows:
+
+  # -------------------------------------------------------------------------
+  # 1) نسخة التثبيت للتجربة (APK) — بدون مفتاح
+  # -------------------------------------------------------------------------
+  android-debug-apk:
+    name: خطوات مستقبلية - ملف APK للتثبيت (للتجربة)
+    max_build_duration: 45
+    environment:
+      java: 17
+    cache:
+      cache_paths:
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: '*'
+          include: true
+    scripts:
+      - name: تجهيز أدوات البناء
+        script: |
+          chmod +x ./gradlew
+          if [ -n "$ANDROID_SDK_ROOT" ] && [ -d "$ANDROID_SDK_ROOT" ]; then
+            echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          fi
+      - name: تشغيل الاختبارات الآلية (إن فشلت يستمر البناء ويظهر لك التقرير)
+        script: |
+          ./gradlew testDebugUnitTest --no-daemon --stacktrace
+        ignore_failure: true
+      - name: بناء ملف APK للتثبيت (يعمل على أندرويد 6 وما بعده)
+        script: |
+          ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: إعطاء الملف اسماً واضحاً
+        script: |
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/FutureSteps-v2.0.8-debug.apk
+    artifacts:
+      - app/build/outputs/apk/debug/FutureSteps-v2.0.8-debug.apk
+
+  # -------------------------------------------------------------------------
+  # 2) نسخة النشر على Google Play — موقّعة (AAB + APK)
+  #    لا تشغّليها قبل رفع المفتاح: Teams ← codemagic.yaml settings ←
+  #    Code signing identities ← Android keystores، واجعلي Reference name:
+  #    futuresteps_upload
+  #    (لا يوجد triggering هنا عمداً، فلا تعمل إلا بضغطك أنتِ على Start new build)
+  # -------------------------------------------------------------------------
+  android-release:
+    name: خطوات مستقبلية - نسخة النشر على Google Play (AAB + APK موقّعان)
+    max_build_duration: 45
+    environment:
+      java: 17
+      android_signing:
+        - futuresteps_upload
+    cache:
+      cache_paths:
+        - ~/.gradle/caches
+        - ~/.gradle/wrapper
+    scripts:
+      - name: تجهيز أدوات البناء
+        script: |
+          chmod +x ./gradlew
+          if [ -n "$ANDROID_SDK_ROOT" ] && [ -d "$ANDROID_SDK_ROOT" ]; then
+            echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          fi
+      - name: بناء حزمة Google Play الموقّعة (ملف AAB)
+        script: |
+          ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: بناء ملف APK موقّع بالمفتاح نفسه
+        script: |
+          ./gradlew assembleRelease --no-daemon --stacktrace
+    artifacts:
+      - app/build/outputs/bundle/release/*.aab
+      - app/build/outputs/apk/release/*.apk
+      - app/build/outputs/mapping/release/mapping.txt
