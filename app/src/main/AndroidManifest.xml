@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ملف الصلاحيات: يخبر أندرويد ما الذي يحق للتطبيق فعله.
+         التطبيق يعمل دون إنترنت تماماً (لا توجد صلاحية INTERNET).
+
+         • VIBRATE: الاهتزاز عند انتهاء الجلسة (تُمنح تلقائياً دون سؤال).
+         • صلاحيات التخزين أدناه تُطلب بنوافذ أندرويد المعروفة عندما يختار المستخدم مجلد
+           المرفقات، وبعد رسالة توضيحية بلغته. المجلد نفسه يمنحه منتقي النظام.
+             - أندرويد 13 فما فوق : READ_MEDIA_IMAGES / READ_MEDIA_VIDEO / READ_MEDIA_AUDIO
+             - أندرويد 10 إلى 12   : READ_EXTERNAL_STORAGE
+             - أندرويد 6 إلى 9     : READ + WRITE_EXTERNAL_STORAGE
+
+         تنبيه للنشر على Google Play: صلاحيتا READ_MEDIA_IMAGES و READ_MEDIA_VIDEO تتطلبان
+         "نموذج تصريح" في Play Console. إن رفضته Google احذف هذين السطرين (وسطريهما في
+         Storage.permissionSet) وسيبقى كل شيء يعمل بالمنتقيات. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <!-- أندرويد 11 فما فوق يخفي التطبيقات الأخرى عن تطبيقك. هذا الإعلان يجعل المعرض ومدير
+         الملفات اللذين يأتيان مع الجهاز "مرئيين" له ليفتحهما مباشرة، دون صلاحية
+         QUERY_ALL_PACKAGES الواسعة. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="image/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FutureSteps">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
